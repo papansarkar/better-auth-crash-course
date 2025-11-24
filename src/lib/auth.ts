@@ -2,6 +2,10 @@ import { betterAuth } from "better-auth";
 import { drizzleAdapter } from "better-auth/adapters/drizzle";
 import { db } from "@/drizzle/db";
 import { nextCookies } from "better-auth/next-js";
+import { sendPasswordResetEmail } from "./emails/password-reset-email";
+import { sendVerificationEmail } from "./emails/verification-email";
+import { createAuthMiddleware } from "better-auth/api";
+import { sendWelcomeEmail } from "./emails/welcome-email";
 
 export const auth = betterAuth({
   database: drizzleAdapter(db, {
@@ -16,6 +20,19 @@ export const auth = betterAuth({
   },
   emailAndPassword: {
     enabled: true,
+    requireEmailVerification: true,
+    sendResetPassword: async ({ user, url }) => {
+      await sendPasswordResetEmail({ user, url });
+    },
+  },
+
+  emailVerification: {
+    autoSignInAfterVerification: true,
+    sendOnSignUp: true,
+    sendVerificationEmail: async ({ user, url }) => {
+      await sendVerificationEmail({ user, url });
+    },
+    expiresIn: 60 * 60,
   },
 
   socialProviders: {
@@ -27,6 +44,25 @@ export const auth = betterAuth({
       clientId: process.env.DISCORD_CLIENT_ID as string,
       clientSecret: process.env.DISCORD_CLIENT_SECRET as string,
     },
+  },
+
+  hooks: {
+    after: createAuthMiddleware(async (ctx) => {
+      if (ctx.path.startsWith("/sign-up")) {
+        const user = ctx.context.newSession?.user ?? {
+          name: ctx.body.name,
+          email: ctx.body.email,
+        };
+        if (user !== null) {
+          await sendWelcomeEmail({
+            user: {
+              email: user.email,
+              name: user.name,
+            },
+          });
+        }
+      }
+    }),
   },
 
   plugins: [nextCookies()],

@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { Button } from "@/components/ui/button";
-import { authClient } from "@/lib/auth-client";
+import { authClient } from "@/lib/auth/auth-client";
 import { Loader2 } from "lucide-react";
 import { BetterAuthActionButton } from "@/components/auth/better-auth-action-button";
 
@@ -33,14 +33,19 @@ export default function Home() {
             <h1 className="text-3xl font-bold">
               Welcome, {session.user.name}!
             </h1>
-            <BetterAuthActionButton
-              variant={"destructive"}
-              size={"lg"}
-              action={() => authClient.signOut()}
-              successMessage="Signed out successfully."
-            >
-              Sign Out
-            </BetterAuthActionButton>
+            <div className="flex gap-4 justify-center items-center">
+              <Button variant={"default"} size={"lg"}>
+                <Link href={"/profile"}>Profile</Link>
+              </Button>
+              <BetterAuthActionButton
+                variant={"destructive"}
+                size={"lg"}
+                action={() => authClient.signOut()}
+                successMessage="Signed out successfully."
+              >
+                Sign Out
+              </BetterAuthActionButton>
+            </div>
           </>
         )}
       </div>

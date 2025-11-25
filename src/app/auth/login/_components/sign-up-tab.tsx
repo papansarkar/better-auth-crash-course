@@ -12,7 +12,7 @@ import {
 import { Input } from "@/components/ui/input";
 import { LoadingSwap } from "@/components/ui/loading-swap";
 import { PasswordInput } from "@/components/ui/password-input";
-import { authClient } from "@/lib/auth-client";
+import { authClient } from "@/lib/auth/auth-client";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useForm } from "react-hook-form";
 import { toast } from "sonner";
@@ -21,6 +21,7 @@ import z from "zod";
 const signUpSchema = z.object({
   name: z.string().min(1),
   email: z.email().min(1),
+  nickName: z.string().min(1),
   password: z.string().min(6),
 });
 
@@ -36,6 +37,7 @@ export function SignUpTab({
     defaultValues: {
       name: "",
       email: "",
+      nickName: "",
       password: "",
     },
   });
@@ -86,6 +88,20 @@ export function SignUpTab({
               <FormLabel>Email</FormLabel>
               <FormControl>
                 <Input {...field} type="email" />
+              </FormControl>
+              <FormMessage />
+            </FormItem>
+          )}
+        />
+
+        <FormField
+          control={form.control}
+          name="nickName"
+          render={({ field }) => (
+            <FormItem>
+              <FormLabel>Nickname</FormLabel>
+              <FormControl>
+                <Input {...field} />
               </FormControl>
               <FormMessage />
             </FormItem>
